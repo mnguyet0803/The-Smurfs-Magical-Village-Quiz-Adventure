@@ -561,6 +561,15 @@
       });
     }
 
+    function getEvenlySpacedMapPoints(count) {
+      if (count <= 0) return [];
+      if (count === 1) return [Math.floor((MAP_STOPS.length - 1) / 2)];
+
+      return Array.from({ length: count }, (_, index) =>
+        Math.round(index * (MAP_STOPS.length - 1) / (count - 1))
+      );
+    }
+
     function syncQuestionCountToBank(previousQuestionCount) {
       if (state.config.totalQuestions === previousQuestionCount) {
         state.config.totalQuestions = Math.max(1, Math.min(MAX_QUESTIONS, state.questions.length));
@@ -1089,29 +1098,34 @@
 
           <div class="question-map my-2">
             <img class="question-map-art" src="./assets/village-question-map.png" alt="Smurf village question map with twelve marked stops"/>
-            ${state.gameQuestions.map((q, idx) => {
-              const isCompleted = state.completedQuestionIds.includes(q.id);
-              if (!Number.isInteger(q.mapPoint) || !MAP_STOPS[q.mapPoint]) return '';
-              const { x: leftPct, y: topPct } = MAP_STOPS[q.mapPoint];
-              const mapCharacter = MAP_CHARACTERS[q.mapPoint % MAP_CHARACTERS.length];
-              const motions = ['map-character-bob', 'map-character-sway', 'map-character-hop'];
-              const motion = motions[q.mapPoint % motions.length];
-              const duration = (2.8 + (q.mapPoint % 5) * 0.4).toFixed(2);
-              const delay = (-(q.mapPoint % 4) * 0.6).toFixed(2);
+            ${state.gameQuestions
+              .filter(q => Number.isInteger(q.mapPoint) && MAP_STOPS[q.mapPoint])
+              .sort((a, b) => {
+                const xDifference = MAP_STOPS[a.mapPoint].x - MAP_STOPS[b.mapPoint].x;
+                return xDifference || a.mapPoint - b.mapPoint;
+              })
+              .map((q, idx) => {
+                const isCompleted = state.completedQuestionIds.includes(q.id);
+                const { x: leftPct, y: topPct } = MAP_STOPS[q.mapPoint];
+                const mapCharacter = MAP_CHARACTERS[q.mapPoint % MAP_CHARACTERS.length];
+                const motions = ['map-character-bob', 'map-character-sway', 'map-character-hop'];
+                const motion = motions[q.mapPoint % motions.length];
+                const duration = (2.8 + (q.mapPoint % 5) * 0.4).toFixed(2);
+                const delay = (-(q.mapPoint % 4) * 0.6).toFixed(2);
 
-              return `
-                <button
-                  type="button"
-                  aria-label="${isCompleted ? 'Completed' : 'Open'} question ${idx + 1}: ${escapeHTML(mapCharacter.name)}"
-                  onclick="${isCompleted ? '' : `selectVillageQuestion('${q.id}')`}"
-                  ${isCompleted ? 'disabled' : ''}
-                  style="left:${leftPct}%;top:${topPct}%;--map-duration:${duration}s;--map-delay:${delay}s"
-                  class="map-stop ${idx === 0 ? 'map-stop-first' : ''} ${isCompleted ? 'map-stop-done' : ''}">
-                  <img src="${mapCharacter.image}" alt="${escapeHTML(mapCharacter.name)}" class="map-stop-avatar ${motion}" />
-                  <span class="map-stop-number">${isCompleted ? '✓' : idx + 1}</span>
-                </button>
-              `;
-            }).join('')}
+                return `
+                  <button
+                    type="button"
+                    aria-label="${isCompleted ? 'Completed' : 'Open'} question ${idx + 1}: ${escapeHTML(mapCharacter.name)}"
+                    onclick="${isCompleted ? '' : `selectVillageQuestion('${q.id}')`}"
+                    ${isCompleted ? 'disabled' : ''}
+                    style="left:${leftPct}%;top:${topPct}%;--map-duration:${duration}s;--map-delay:${delay}s"
+                    class="map-stop ${idx === 0 ? 'map-stop-first' : ''} ${isCompleted ? 'map-stop-done' : ''}">
+                    <img src="${mapCharacter.image}" alt="${escapeHTML(mapCharacter.name)}" class="map-stop-avatar ${motion}" />
+                    <span class="map-stop-number">${isCompleted ? '✓' : idx + 1}</span>
+                  </button>
+                `;
+              }).join('')}
           </div>
           <div class="mb-1 rounded-full bg-amber-50/95 px-4 py-1 text-xs font-extrabold text-amber-950 shadow">
             ✨ Follow the path and tap an open Smurf stop
@@ -1128,6 +1142,7 @@
 
       const charInfo = SMURF_CHARACTERS.find(c => c.id === q.character) || SMURF_CHARACTERS[0];
       const isFailedDialog = state.screen === 'FAILED_QUESTION';
+      const questionImageUrl = formatQuestionImageUrl(q.image);
 
       const options = [
         { key: 'A', text: q.answerA, color: 'from-sky-400 to-blue-600 border-blue-950' },
@@ -1164,7 +1179,7 @@
             <!-- Character + Cartoon Dialogue Bubble -->
             <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 my-4">
               <div class="shrink-0 animate-idle-bounce">
-                ${getSmurfSVG(charInfo.id, 'w-24 h-24 sm:w-32 sm:h-32')}
+                <img src="./assets/smurf-papa.jpg" alt="Papa Smurf" class="w-24 h-24 sm:w-32 sm:h-32 photo-character rounded-[28%] object-cover" />
               </div>
               <div class="relative flex-1 bg-white rounded-3xl p-5 sm:p-6 border-4 border-sky-900 shadow-md w-full">
                 <!-- Speech Bubble Tail -->
@@ -1174,6 +1189,13 @@
                 </p>
               </div>
             </div>
+
+            ${questionImageUrl ? `
+              <div class="my-4 flex justify-center">
+                <img src="${escapeHTML(questionImageUrl)}" alt="${escapeHTML(q.question)}"
+                  class="w-full max-h-72 object-contain rounded-2xl border-4 border-sky-900 bg-white shadow-md" />
+              </div>
+            ` : ''}
 
             <!-- 4 Answer Buttons (A, B, C, D) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mt-4">
@@ -1478,6 +1500,14 @@
                         class="w-full rounded-xl border-2 border-amber-700 p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500">${editingQ ? escapeHTML(editingQ.question) : ''}</textarea>
                     </div>
 
+                    <div>
+                      <label class="block text-xs font-extrabold text-slate-700 uppercase mb-1">Question Image (Optional)</label>
+                      <input id="form-image" type="text" value="${editingQ && editingQ.image ? escapeHTML(editingQ.image) : ''}"
+                        placeholder="./assets/example.jpg or https://example.com/image.jpg"
+                        class="w-full rounded-xl border-2 border-slate-300 p-2.5 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-sky-500"/>
+                      <p class="mt-1 text-xs text-slate-500 font-semibold">Enter a local asset path, direct image URL, or Wikipedia file-page URL.</p>
+                    </div>
+
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                       <div>
                         <label class="block text-xs font-extrabold text-blue-800 uppercase mb-1">Answer A *</label>
@@ -1599,7 +1629,7 @@
                     <h3 class="font-cartoon text-xl text-sky-950 mb-2">📤 UPLOAD QUESTIONS FILE</h3>
                     <p class="text-sm text-slate-700 font-semibold mb-4">
                       Supports <strong>.CSV</strong>, <strong>.XLSX (Excel)</strong>, and <strong>.JSON</strong> files. Required columns:
-                      <code class="block mt-1 p-2 bg-white rounded-lg text-xs border border-sky-200 text-sky-900">question, answerA, answerB, answerC, answerD, correctAnswer, character</code>
+                      <code class="block mt-1 p-2 bg-white rounded-lg text-xs border border-sky-200 text-sky-900">question, answerA, answerB, answerC, answerD, correctAnswer, character, image</code>
                     </p>
                     <input type="file" accept=".csv,.xlsx,.xls,.json" onchange="handleFileUpload(event)"
                       class="block w-full text-sm text-slate-700 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:font-cartoon file:bg-sky-600 file:text-white hover:file:bg-sky-500 cursor-pointer"/>
@@ -1832,6 +1862,28 @@
         .replace(/'/g, '&#39;');
     }
 
+    function formatQuestionImageUrl(imageUrl) {
+      const value = String(imageUrl || '').trim();
+      if (!value) return '';
+
+      try {
+        const url = new URL(value, window.location.href);
+        const isWikipedia = url.hostname.endsWith('.wikipedia.org') || url.hostname === 'commons.wikimedia.org';
+        if (!isWikipedia) return value;
+
+        const match = url.pathname.match(/^\/wiki\/([^:]+):(.*)$/);
+        if (!match) return value;
+
+        const namespace = decodeURIComponent(match[1]).replace(/_/g, ' ').toLowerCase();
+        const fileName = decodeURIComponent(match[2]);
+        if (!['file', 'image', 'tập tin', 'tệp tin'].includes(namespace)) return value;
+
+        return `${url.origin}/wiki/Special:Redirect/file/${encodeURIComponent(fileName)}`;
+      } catch {
+        return value;
+      }
+    }
+
     function getActiveRewardsList(mode = 'reward') {
       const values = state.config.wheelValues;
       if (mode === 'penalty') {
@@ -1908,7 +1960,11 @@
       state.questions = ensureQuestionMapPoints(state.questions);
       savePersistentData();
       const count = Math.min(MAX_QUESTIONS, state.config.totalQuestions, state.questions.length);
-      state.gameQuestions = state.questions.slice(0, count);
+      const mapPoints = getEvenlySpacedMapPoints(count);
+      state.gameQuestions = state.questions.slice(0, count).map((q, index) => ({
+        ...q,
+        mapPoint: mapPoints[index]
+      }));
       state.team1Score = state.config.initialScore;
       state.team2Score = state.config.initialScore;
       state.scoreDelta = { team1: null, team2: null };
@@ -2237,6 +2293,7 @@
       const answerD = document.getElementById('form-d').value.trim();
       const correctAnswer = document.getElementById('form-correct').value;
       const character = document.getElementById('form-char').value;
+      const image = document.getElementById('form-image').value.trim();
 
       if (!question || !answerA || !answerB || !answerC || !answerD || !['A', 'B', 'C', 'D'].includes(correctAnswer)) {
         showModal('Invalid Question', 'Please fill out the question text, all four answer options (A, B, C, D), and select a valid correct answer.');
@@ -2246,7 +2303,7 @@
       if (state.editingQuestionId) {
         const idx = state.questions.findIndex(q => q.id === state.editingQuestionId);
         if (idx !== -1) {
-          state.questions[idx] = { ...state.questions[idx], question, answerA, answerB, answerC, answerD, correctAnswer, character };
+          state.questions[idx] = { ...state.questions[idx], question, answerA, answerB, answerC, answerD, correctAnswer, character, image };
         }
         state.editingQuestionId = null;
         sound.playScoreUp();
@@ -2260,7 +2317,8 @@
           answerC,
           answerD,
           correctAnswer,
-          character
+          character,
+          image
         };
         state.questions = ensureQuestionMapPoints([...state.questions, {
           ...newQuestion,
@@ -2353,10 +2411,10 @@
 
     function downloadSampleCSV() {
       const rows = [
-        ['question', 'answerA', 'answerB', 'answerC', 'answerD', 'correctAnswer', 'character'],
-        ['What color is Papa Smurf\'s hat?', 'Blue', 'Red', 'Yellow', 'Green', 'B', 'papa'],
-        ['Which planet is closest to the Sun?', 'Mercury', 'Venus', 'Earth', 'Mars', 'A', 'brainy'],
-        ['How many legs does a spider have?', '6', '8', '10', '12', 'B', 'clumsy']
+        ['question', 'answerA', 'answerB', 'answerC', 'answerD', 'correctAnswer', 'character', 'image'],
+        ['What color is Papa Smurf\'s hat?', 'Blue', 'Red', 'Yellow', 'Green', 'B', 'papa', ''],
+        ['Which planet is closest to the Sun?', 'Mercury', 'Venus', 'Earth', 'Mars', 'A', 'brainy', ''],
+        ['How many legs does a spider have?', '6', '8', '10', '12', 'B', 'clumsy', '']
       ];
       const csvContent = rows.map(r => r.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(',')).join('\n');
       triggerDownload(csvContent, 'smurfs_quiz_template.csv', 'text/csv;charset=utf-8;');
@@ -2428,6 +2486,7 @@
         const answerD = String(row.answerD || row.AnswerD || row.D || '').trim();
         const correctRaw = String(row.correctAnswer || row.CorrectAnswer || row.correct || '').trim().toUpperCase();
         const charRaw = String(row.character || row.Character || '').trim().toLowerCase();
+        const image = String(row.image || row.Image || '').trim();
 
         if (!question) {
           errors.push(`Row ${rowNum}: Missing question text.`);
@@ -2454,7 +2513,8 @@
           answerC,
           answerD,
           correctAnswer: correctRaw,
-          character: matchedChar
+          character: matchedChar,
+          image
         });
       });
 
