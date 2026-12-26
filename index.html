@@ -443,6 +443,7 @@
       { name: 'Smurfette', image: './assets/smurfette-garden.jpg' }
     ];
     const MAX_QUESTIONS = 12;
+    const DEFAULT_QUESTIONS_VERSION = 'country-v1';
     const MAP_STOPS = [
       { x: 10.2, y: 89.8 }, { x: 20.4, y: 40.1 }, { x: 23.1, y: 63.3 },
       { x: 34.0, y: 62.2 }, { x: 44.3, y: 50.7 }, { x: 51.7, y: 51.0 },
@@ -452,83 +453,91 @@
     const DEFAULT_QUESTIONS = [
       {
         id: 'q1',
-        question: 'Which planet in our solar system is known as the Red Planet?',
-        answerA: 'Venus',
-        answerB: 'Mars',
-        answerC: 'Jupiter',
-        answerD: 'Saturn',
-        correctAnswer: 'B',
-        character: 'papa'
+        question: 'Do you know this country?',
+        answerA: 'Britain',
+        answerB: 'Thailand',
+        answerC: 'America',
+        answerD: 'Malaysia',
+        correctAnswer: 'A',
+        character: 'papa',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_Great_Britain_%281707-1800%29.svg'
       },
       {
         id: 'q2',
-        question: 'What do bees collect from flowers to make sweet honey?',
-        answerA: 'Nectar',
-        answerB: 'Dewdrops',
-        answerC: 'Acorn dust',
-        answerD: 'Tree sap',
-        correctAnswer: 'A',
-        character: 'smurfette'
+        question: 'Which country is this?',
+        answerA: 'Thailand',
+        answerB: 'Australia',
+        answerC: 'Britain',
+        answerD: 'Malaysia',
+        correctAnswer: 'B',
+        character: 'smurfette',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_Australia.svg'
       },
       {
         id: 'q3',
-        question: 'How many continents are there on Earth?',
-        answerA: '5',
-        answerB: '6',
-        answerC: '7',
-        answerD: '8',
-        correctAnswer: 'C',
-        character: 'brainy'
+        question: 'Which country is this?',
+        answerA: 'Britain',
+        answerB: 'Vietnam',
+        answerC: 'Britain',
+        answerD: 'Australia',
+        correctAnswer: 'B',
+        character: 'brainy',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_Vietnam.svg'
       },
       {
         id: 'q4',
-        question: 'Which animal is the largest mammal living in the ocean?',
-        answerA: 'Great White Shark',
-        answerB: 'Blue Whale',
-        answerC: 'Giant Octopus',
-        answerD: 'Dolphin',
-        correctAnswer: 'B',
-        character: 'hefty'
+        question: 'Can you guess the country?',
+        answerA: 'Britain',
+        answerB: 'Thailand',
+        answerC: 'Britain',
+        answerD: 'America',
+        correctAnswer: 'D',
+        character: 'hefty',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_the_United_States.svg'
       },
       {
         id: 'q5',
-        question: 'What gas do green plants absorb from the air to make food?',
-        answerA: 'Oxygen',
-        answerB: 'Nitrogen',
-        answerC: 'Helium',
-        answerD: 'Carbon Dioxide',
-        correctAnswer: 'D',
-        character: 'clumsy'
+        question: 'Do you know this country?',
+        answerA: 'Singapore',
+        answerB: 'Thailand',
+        answerC: 'Japan',
+        answerD: 'America',
+        correctAnswer: 'A',
+        character: 'clumsy',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_Singapore.svg'
       },
       {
         id: 'q6',
-        question: 'Which geometric shape has 3 sides and 3 corners?',
-        answerA: 'Square',
-        answerB: 'Triangle',
-        answerC: 'Pentagon',
-        answerD: 'Hexagon',
-        correctAnswer: 'B',
-        character: 'jokey'
+        question: 'Can you guess the country?',
+        answerA: 'America',
+        answerB: 'Japan',
+        answerC: 'Thailand',
+        answerD: 'Malaysia',
+        correctAnswer: 'D',
+        character: 'jokey',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:Flag_of_Malaysia.svg'
       },
       {
         id: 'q7',
-        question: 'At what temperature in Celsius does pure water freeze into ice?',
-        answerA: '0°C',
-        answerB: '10°C',
-        answerC: '50°C',
-        answerD: '100°C',
-        correctAnswer: 'A',
-        character: 'handy'
+        question: 'Which country is this?',
+        answerA: 'Britain',
+        answerB: 'America',
+        answerC: 'Japan',
+        answerD: 'Vietnam',
+        correctAnswer: 'C',
+        character: 'handy',
+        image: 'https://commons.wikimedia.org/wiki/File:Flag_of_Japan.svg'
       },
       {
         id: 'q8',
-        question: 'Which vitamin is famously abundant in fresh oranges and lemons?',
-        answerA: 'Vitamin A',
-        answerB: 'Vitamin B12',
-        answerC: 'Vitamin C',
-        answerD: 'Vitamin D',
-        correctAnswer: 'C',
-        character: 'chef'
+        question: 'Do you know this country?',
+        answerA: 'Thailand',
+        answerB: 'Japan',
+        answerC: 'Singapore',
+        answerD: 'Australia',
+        correctAnswer: 'A',
+        character: 'chef',
+        image: 'https://vi.wikipedia.org/wiki/T%E1%BA%ADp_tin:State_Flag_of_Thailand_%281916%29.svg'
       }
     ];
 
@@ -583,9 +592,10 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          const questions = Array.isArray(parsed.questions) && parsed.questions.length > 0
-            ? parsed.questions
-            : [...DEFAULT_QUESTIONS];
+          const questions = parsed.defaultQuestionsVersion === DEFAULT_QUESTIONS_VERSION &&
+            Array.isArray(parsed.questions) && parsed.questions.length > 0
+              ? parsed.questions
+              : [...DEFAULT_QUESTIONS];
           const savedTotalQuestions = Number(parsed.config?.totalQuestions);
           const useQuestionBankCount = !Number.isFinite(savedTotalQuestions) ||
             savedTotalQuestions < 1 ||
@@ -677,6 +687,7 @@
     function savePersistentData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          defaultQuestionsVersion: DEFAULT_QUESTIONS_VERSION,
           questions: state.questions,
           config: state.config
         }));
@@ -1384,12 +1395,17 @@
               </h1>
             </div>
 
-            <!-- Dancing Celebration Smurfs -->
+            <!-- Linked Celebration Icons -->
             <div class="flex items-end justify-center gap-2 sm:gap-6 my-5">
-              <div class="animate-celebrate" style="animation-delay: 0s;">${getSmurfSVG('hefty', 'w-20 h-20 sm:w-28 sm:h-28', true)}</div>
-              <div class="animate-celebrate" style="animation-delay: 0.2s;">${getSmurfSVG('papa', 'w-24 h-24 sm:w-32 sm:h-32', true)}</div>
-              <div class="animate-celebrate" style="animation-delay: 0.4s;">${getSmurfSVG('smurfette', 'w-24 h-24 sm:w-32 sm:h-32', true)}</div>
-              <div class="hidden sm:block animate-celebrate" style="animation-delay: 0.15s;">${getSmurfSVG('brainy', 'w-24 h-24 sm:w-28 sm:h-28', true)}</div>
+              <a href="file:///C:/Users/HP/AppData/Roaming/Code/User/workspaceStorage/vscode-chat-images/image-1797770526097.png" target="_blank" rel="noopener noreferrer" aria-label="Open the pasted chef Smurf image" class="animate-celebrate block" style="animation-delay: 0s;">
+                <img src="./assets/grand-finale-chef-smurf.png" alt="Chef Smurf" class="w-20 h-20 sm:w-28 sm:h-28 object-contain" />
+              </a>
+              <a href="https://www.pinterest.com/pin/753930793880199702/" target="_blank" rel="noopener noreferrer" aria-label="Open the first Pinterest Smurf pin" class="animate-celebrate block" style="animation-delay: 0.2s;">
+                <img src="./assets/grand-finale-smurfette.jpg" alt="Smurfette with flowers" class="w-24 h-24 sm:w-32 sm:h-32 object-contain" />
+              </a>
+              <a href="https://www.pinterest.com/pin/577445983512036719/" target="_blank" rel="noopener noreferrer" aria-label="Open the second Pinterest Smurf pin" class="animate-celebrate block" style="animation-delay: 0.4s;">
+                <img src="./assets/grand-finale-gift-smurf.jpg" alt="Chef Smurf with a gift" class="w-24 h-24 sm:w-32 sm:h-32 object-contain" />
+              </a>
             </div>
 
             <!-- Final Scoreboard -->
